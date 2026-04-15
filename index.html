@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浙江省道路交通安全违法行为处罚裁量基准计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "▶";
+            color: #2a5298;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input[type="number"],
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 18px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .checkbox-item:hover {
+            border-color: #2a5298;
+            background: #f8f9fa;
+            box-shadow: 0 3px 10px rgba(42, 82, 152, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-top: 0;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #2a5298;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item input[type="checkbox"]:hover {
+            transform: scale(1.1);
+        }
+
+        .checkbox-item input[type="checkbox"]:checked {
+            accent-color: #2a5298;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            line-height: 1.6;
+            flex: 1;
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .checkbox-item input[type="number"].ag2-count-input {
+            display: none;
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid #2a5298;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item input[type="number"].ag2-count-input.active {
+            display: inline-block;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-item label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .result-item .value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .penalty-highlight {
+            font-size: 22px;
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-legal-basis {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 193, 7, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .result-legal-basis h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result-legal-basis p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .result-calculation-info {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(190, 229, 235, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .result-calculation-info h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result-calculation-detail {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .result-calculation-detail .highlight {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            color: #721c24;
+            font-size: 13px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            color: #856404;
+            font-size: 13px;
+            display: none;
+        }
+
+        .warning-message.show {
+            display: block;
+        }
+
+        .input-error {
+            border-color: #dc3545 !important;
+            background-color: #fff8f8;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .special-input {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .special-input.active {
+            display: block;
+        }
+
+        .developer-info {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .developer-info h5 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .developer-info p {
+            margin: 8px 0;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        .developer-info a {
+            color: #2a5298;
+            text-decoration: none;
+        }
+
+        .developer-info a:hover {
+            text-decoration: underline;
+        }
+
+        .developer-info .dev-section {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .developer-info .dev-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 6px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .developer-info .dev-separator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 6px;
+            color: #999;
+            font-size: 13px;
+            height: 1.6em;
+        }
+
+        .developer-info .dev-name {
+            font-weight: 600;
+            color: #333;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+
+        .developer-info .dev-unit {
+            color: #666;
+        }
+
+        .developer-info .dev-joint {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .developer-info .dev-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .left-panel,
+            .right-panel {
+                min-width: 100%;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>浙江省道路交通安全违法行为处罚裁量基准计算器</h1>
+            <p>依据《浙江省公安机关道路交通安全违法行为行政处罚裁量基准（试行）》</p>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <div class="section-title">违法行为选择</div>
+                    <div class="form-group">
+                        <label for="violationType">请选择违法行为类型</label>
+                        <select id="violationType" onchange="updateForm()">
+                            <option value="">-- 请选择 --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section" id="aggravatingSection">
+                    <div class="section-title">从重情节 (+1)</div>
+                    <div class="checkbox-group" id="aggravatingFactors">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ag1" value="1">
+                            <label for="ag1">涉及校车、中型以上载客载货汽车、危化品运输车辆</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ag2" value="1" onclick="handleAg2Change()">
+                            <label for="ag2">两年内有同一种违法行为被处罚记录 (每次+1)</label>
+                            <input type="number" id="ag2Count" class="ag2-count-input" placeholder="次数" min="1" max="10" value="1">
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ag3" value="2" onclick="handleAccidentCheckbox('ag3')">
+                            <label for="ag3">造成交通事故且负责任</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ag4" value="3" onclick="handleAccidentCheckbox('ag4')">
+                            <label for="ag4">造成交通事故致人重伤或死亡</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="ag5" value="1">
+                            <label for="ag5">其他法定从重情节或者其他应当认定为从重裁量情节的</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" id="mitigatingSection">
+                    <div class="section-title">从轻情节 (-1)</div>
+                    <div class="checkbox-group" id="mitigatingFactors">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mi1" value="-1">
+                            <label for="mi1">已满14周岁未满18周岁</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mi2" value="-1">
+                            <label for="mi2">主动投案并如实陈述违法行为</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mi3" value="-1">
+                            <label for="mi3">主动消除或减轻违法行为危害后果</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mi4" value="-1">
+                            <label for="mi4">涉及摩托车、非标电动自行车、低速电动三(四)轮车</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="mi5" value="-1">
+                            <label for="mi5">其他依法应当从轻处罚的情形</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" id="specialSection" style="display: none;">
+                    <div class="section-title">特殊条件</div>
+                    <div id="specialInputs"></div>
+                    <div style="font-size: 14px; color: #666; margin-top: 15px; line-height: 1.6; font-weight: bold;">
+                        💡 说明：此处的选项用于判断该违法行为的特殊条件，请根据具体行为选择对应情形。
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculate()">计算处罚结果</button>
+                <button class="btn btn-secondary" onclick="resetForm()">重置</button>
+            </div>
+
+            <div class="right-panel">
+                <div class="result-box">
+                    <div class="result-title">处罚结果</div>
+                    <div class="result-item">
+                        <label>违法行为</label>
+                        <div class="value" id="resultViolation">--</div>
+                    </div>
+                    <div class="result-legal-basis" id="legalBasis" style="display: none;">
+                        <h4>📋 法律依据</h4>
+                        <p id="legalBasisContent"></p>
+                    </div>
+                    <div class="result-calculation-info" id="calculationInfo" style="display: none;">
+                        <h4>📊 裁量情节计算</h4>
+                        <div class="result-calculation-detail" id="calculationDetail"></div>
+                    </div>
+                    <div class="result-item">
+                        <label>处罚种类和金额</label>
+                        <div class="value penalty-highlight" id="resultPenalty">--</div>
+                    </div>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                
+                <div class="warning-message" id="warningMessage" style="display: none;"></div>
+
+                <div class="developer-info">
+                    <h5>ℹ️ 开发者信息</h5>
+                    <p style="margin: 8px 0; font-size: 13px; text-align: center;"><strong>郑骁</strong>  金华市公安局交通管理支队 &nbsp;&nbsp;|&nbsp;&nbsp; <strong>版本：</strong>1.6 &nbsp;&nbsp;|&nbsp;&nbsp; <strong>更新：</strong>2026年4月9日</p>
+                    <div class="dev-divider"></div>
+                    <p style="margin: 8px 0; padding-top: 0; font-size: 12px; color: #999;">
+                        <strong>免责声明：</strong>本处罚裁量基准计算器计算结果仅供参考，具体处罚幅度还对照相关规定自行核对，避免出错。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const violationData = [
+            {
+                id: 1,
+                name: "饮酒后驾驶机动车",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十一条第一款、第二款",
+                specialInputs: [
+                    { id: "alcoholContent", label: "酒精含量 (mg/100ml)", type: "number", placeholder: "请输入酒精含量（尚不够刑事处罚）", min: 0, step: 0.1 }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.alcoholContent < 50 && factors <= 0,
+                        penalty: "处暂扣六个月机动车驾驶证，并处一千元以上一千五百元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => (params.alcoholContent < 50 && factors >= 1) || (params.alcoholContent >= 50 && params.alcoholContent < 80),
+                        penalty: "处暂扣六个月机动车驾驶证，并处一千五百元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.alcoholContent >= 80,
+                        penalty: "处吊销机动车驾驶证，并处一千五百元以上二千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "再次饮酒后驾驶机动车",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十一条第一款、第二款",
+                specialInputs: [
+                    { id: "alcoholContent", label: "酒精含量 (mg/100ml)", type: "number", placeholder: "请输入酒精含量（尚不够刑事处罚）", min: 0, step: 0.1 }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.alcoholContent < 50 && factors <= 0,
+                        penalty: "处三日以下拘留，并处一千元以上一千五百元以下罚款，吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => (params.alcoholContent < 50 && factors === 1) || (params.alcoholContent >= 50 && params.alcoholContent < 80 && factors <= 0),
+                        penalty: "处三日以上七日以下拘留，并处一千五百元以上二千元以下罚款，吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => (params.alcoholContent < 50 && factors > 1) || (params.alcoholContent >= 50 && params.alcoholContent < 80 && factors >= 1),
+                        penalty: "处七日以上十日以下拘留，并处一千五百元以上二千元以下罚款，吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => params.alcoholContent >= 80,
+                        penalty: "处十日拘留，并处一千五百元以上二千元以下罚款，吊销机动车驾驶证"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "出具虚假机动车安全技术检验结果",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十四条第二款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "处所收检验费用五倍或者六倍罚款，依法撤销检验资格"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "处所收检验费用六倍以上八倍以下罚款，依法撤销检验资格"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处所收检验费用八倍以上十倍以下罚款，依法撤销检验资格"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                name: "伪造、变造或者使用伪造、变造的机动车登记证书、号牌、行驶证、驾驶证",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十六条第一款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "予以收缴，扣留机动车，处五日以下拘留，并处二千元以上三千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "予以收缴，扣留机动车，处五日以上十日以下拘留，并处三千元以上四千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "予以收缴，扣留机动车，处十日以上十五日以下拘留，并处四千元以上五千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                name: "伪造、变造或者使用伪造、变造的检验合格标志、保险标志",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十六条第二款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "予以收缴，扣留机动车，处三日以下拘留，并处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "予以收缴，扣留机动车，处三日以上七日以下拘留，并处二千元以上三千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "予以收缴，扣留机动车，处七日以上十日以下拘留，并处二千元以上三千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                name: "使用其他车辆的机动车登记证书、号牌、行驶证、检验合格标志、保险标志",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十六条第三款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "予以收缴，扣留机动车，处二千元以上三千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "予以收缴，扣留机动车，处三千元以上四千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "予以收缴，扣留机动车，处四千元以上五千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                name: "非法安装警报器、标志灯具",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十七条",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "强制拆除，予以收缴，处二百元以上五百元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "强制拆除，予以收缴，处五百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "强制拆除，予以收缴，处一千元以上二千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                name: "无有效机动车驾驶证驾驶机动车",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第一项、第二款",
+                specialInputs: [
+                    { id: "militaryLicense", label: "仅持军队、武警驾驶证驾驶地方机动车", type: "checkbox" },
+                    { id: "recoverableLicense", label: "驾驶证符合注销可恢复情形", type: "checkbox" }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.militaryLicense || factors < -1,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === -1,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 0 || factors === 1,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => factors === 2,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以上十日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处一千五百元以上二千元以下罚款，并处十日以上十五日以下拘留"
+                    }
+                ],
+                specialRules: {
+                    recoverableLicense: -2
+                }
+            },
+            {
+                id: 9,
+                name: "将机动车交由无有效机动车驾驶证人员驾驶",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第二项、第二款",
+                specialInputs: [
+                    { id: "militaryLicense", label: "将地方机动车交由仅持军队、武警驾驶证人员驾驶", type: "checkbox" },
+                    { id: "recoverableLicense", label: "交由驾驶证符合注销可恢复情形的人员驾驶", type: "checkbox" }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.militaryLicense || factors < 0,
+                        penalty: "处二百元以上五百元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 0,
+                        penalty: "处五百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处一千元以上二千元以下罚款，并处吊销机动车驾驶证"
+                    }
+                ],
+                specialRules: {
+                    recoverableLicense: -2
+                }
+            },
+            {
+                id: 10,
+                name: "交通肇事逃逸",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第三项、第二款",
+                specialInputs: [
+                    { id: "accidentType", label: "事故类型", type: "select", options: ["轻微伤或财损", "轻伤以上或死亡"] },
+                    { id: "pedestrian", label: "违法行为人系行人或者非机动车驾驶人", type: "checkbox" }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.accidentType === "轻微伤或财损" && factors < 0,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.accidentType === "轻微伤或财损" && factors === 0,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => (params.accidentType === "轻微伤或财损" && factors === 1) || (params.accidentType === "轻伤以上或死亡" && factors < 0),
+                        penalty: "处一千元以上二千元以下罚款，并处五日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => (params.accidentType === "轻微伤或财损" && factors >= 2) || (params.accidentType === "轻伤以上或死亡" && (factors === 0 || factors === 1)),
+                        penalty: "处一千元以上二千元以下罚款，并处五日以上十日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.accidentType === "轻伤以上或死亡" && factors >= 2,
+                        penalty: "处一千元以上二千元以下罚款，并处十日以上十五日以下拘留"
+                    }
+                ],
+                specialRules: {
+                    pedestrian: -1
+                }
+            },
+            {
+                id: 11,
+                name: "机动车行驶超速50%以上",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第四项、第二款；《浙江省实施〈中华人民共和国道路交通安全法〉办法》第八十二条第一款、第二款",
+                specialInputs: [
+                    { id: "roadType", label: "道路类型", type: "select", options: ["高速公路", "高速公路以外道路"] },
+                    { id: "speedLimit", label: "道路限速 (km/h)", type: "number", placeholder: "请输入道路限速", min: 1, max: 200, step: 1 },
+                    { id: "actualSpeed", label: "实际行驶速度 (km/h)", type: "number", placeholder: "请输入实际速度", min: 1, max: 300, step: 1 },
+                    { id: "vehicleType", label: "车辆类型", type: "select", options: ["普通机动车（校车、中型以上载客载货汽车、危险物品运输车辆以外的机动车）", "校车、中型以上载客载货汽车、危险物品运输车辆"] },
+                    { id: "accident", label: "造成他人重伤或者死亡的交通事故，负同等责任以上，尚不构成犯罪", type: "checkbox" },
+                    { id: "socialImpact", label: "造成社会恶劣影响", type: "checkbox" }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => shouldRevokeLicense(params),
+                        penalty: "依据《浙江省实施〈中华人民共和国道路交通安全法〉办法》第八十二条作出罚款决定，并处吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => !shouldRevokeLicense(params),
+                        penalty: "依据《浙江省实施〈中华人民共和国道路交通安全法〉办法》第八十二条作出罚款决定"
+                    }
+                ]
+            },
+            {
+                id: 12,
+                name: "强迫机动车驾驶人违规驾驶机动车造成交通事故",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第五项、第二款",
+                specialInputs: [
+                    { id: "accidentType", label: "事故类型", type: "select", options: ["轻微伤或财损", "轻伤以上或死亡"] }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.accidentType === "轻微伤或财损" && factors < 0,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.accidentType === "轻微伤或财损" && factors === 0,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => (params.accidentType === "轻微伤或财损" && factors === 1) || (params.accidentType === "轻伤以上或死亡" && factors < 0),
+                        penalty: "处一千元以上二千元以下罚款，并处五日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => (params.accidentType === "轻微伤或财损" && factors >= 2) || (params.accidentType === "轻伤以上或死亡" && (factors === 0 || factors === 1)),
+                        penalty: "处一千元以上二千元以下罚款，并处五日以上十日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.accidentType === "轻伤以上或死亡" && factors >= 2,
+                        penalty: "处一千元以上二千元以下罚款，并处十日以上十五日以下拘留"
+                    }
+                ]
+            },
+            {
+                id: 13,
+                name: "违反交通管制强行通行",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第六项、第二款",
+                specialInputs: [
+                    { id: "vehicleType", label: "交通参与者类型", type: "select", options: ["驾驶机动车", "驾驶非机动车或行人"] }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶非机动车或行人" && factors < 1,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶机动车" && factors < 0,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶非机动车或行人" && factors === 1,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶机动车" && factors === 0,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶非机动车或行人" && factors === 2,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶机动车" && factors === 1,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶非机动车或行人" && factors >= 3,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以上十日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶机动车" && factors === 2,
+                        penalty: "处一千元以上二千元以下罚款，并处五日以上十日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => params.vehicleType === "驾驶机动车" && factors >= 3,
+                        penalty: "处一千五百元以上二千元以下罚款，并处十日以上十五日以下拘留"
+                    }
+                ]
+            },
+            {
+                id: 14,
+                name: "故意损毁、移动、涂改交通设施",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第七项、第二款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 2,
+                        penalty: "处一千元以上二千元以下罚款，并处七日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处一千元以上二千元以下罚款，并处七日以上十五日以下拘留"
+                    }
+                ]
+            },
+            {
+                id: 15,
+                name: "非法拦截、扣留机动车",
+                legalBasis: "《中华人民共和国道路交通安全法》第九十九条第一款第八项、第二款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "处二百元以上一千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1,
+                        penalty: "处一千元以上二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 2,
+                        penalty: "处一千元以上二千元以下罚款，并处七日以下拘留"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处一千元以上二千元以下罚款，并处七日以上十五日以下拘留"
+                    }
+                ]
+            },
+            {
+                id: 16,
+                name: "驾驶拼装机动车、驾驶报废机动车",
+                legalBasis: "《中华人民共和国道路交通安全法》第一百条第一款、第二款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "处二百元以上五百元以下罚款，并处吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "处五百元以上一千元以下罚款，并处吊销机动车驾驶证"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "处一千元以上二千元以下罚款，并处吊销机动车驾驶证"
+                    }
+                ]
+            },
+            {
+                id: 17,
+                name: "驾驶与准驾车型不符的车辆、驾驶证超过有效期、违法记分达到十二分或者被公告停止使用期间仍驾驶机动车、持境外机动车驾驶证驾驶机动车",
+                legalBasis: "《浙江省实施〈中华人民共和国道路交通安全法〉办法》第八十三条第一款、第二款",
+                specialInputs: [
+                    { id: "causedAccident", label: "造成交通事故", type: "checkbox" }
+                ],
+                tiers: [
+                    {
+                        condition: (factors, params) => params.causedAccident || factors >= 3,
+                        penalty: "处一千元罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "处二百元以上五百元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "处五百元以上一千元以下罚款"
+                    }
+                ]
+            },
+            {
+                id: 18,
+                name: "使用未取得校车标牌的车辆、使用未取得校车驾驶资格的人员",
+                legalBasis: "《校车安全管理条例》第四十五条第一款",
+                specialInputs: [],
+                tiers: [
+                    {
+                        condition: (factors, params) => factors <= 0,
+                        penalty: "没收违法所得，并处一万元以上一万二千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors === 1 || factors === 2,
+                        penalty: "没收违法所得，并处一万二千元以上一万六千元以下罚款"
+                    },
+                    {
+                        condition: (factors, params) => factors >= 3,
+                        penalty: "没收违法所得，并处一万六千元以上二万元以下罚款"
+                    }
+                ]
+            }
+        ];
+
+        function shouldRevokeLicense(params) {
+            const roadType = params.roadType || "高速公路以外道路";
+            const speedLimit = parseFloat(params.speedLimit) || 0;
+            const actualSpeed = parseFloat(params.actualSpeed) || 0;
+            const vehicleType = params.vehicleType || "普通机动车（校车、中型以上载客载货汽车、危险物品运输车辆以外的机动车）";
+            const accident = params.accident || false;
+            const socialImpact = params.socialImpact || false;
+            
+            if (actualSpeed < speedLimit * 1.5) {
+                return false;
+            }
+            
+            // 这三种情况无论道路类型如何，都直接吊销
+            if (speedLimit <= 40 && actualSpeed >= 100) return true;
+            if (speedLimit === 50 && actualSpeed >= 115) return true;
+            if (speedLimit === 60 && actualSpeed >= 130) return true;
+            
+            // 其他情况根据道路类型判断
+            if (roadType === "高速公路以外道路") {
+                if (speedLimit >= 70 && actualSpeed >= 145) return true;
+            } else if (roadType === "高速公路") {
+                if (speedLimit >= 70 && speedLimit <= 80 && actualSpeed >= 160) return true;
+                if (speedLimit >= 90 && actualSpeed >= 180) return true;
+            }
+            
+            if (vehicleType === "校车、中型以上载客载货汽车、危险物品运输车辆") {
+                if (speedLimit <= 60 && actualSpeed >= 100) return true;
+                if (speedLimit > 60 && actualSpeed >= speedLimit * 1.5) return true;
+            }
+            
+            if (accident) {
+                return true;
+            }
+            
+            if (socialImpact) {
+                return true;
+            }
+            
+            return false;
+        }
+
+        function validateInputs() {
+            const violationId = parseInt(document.getElementById('violationType').value);
+            if (!violationId) {
+                hideError();
+                return true;
+            }
+            
+            const violation = violationData.find(v => v.id === violationId);
+            let errors = [];
+            
+            const ag2 = document.getElementById('ag2');
+            if (ag2 && ag2.checked) {
+                const ag2Count = document.getElementById('ag2Count');
+                const count = parseInt(ag2Count?.value || 0);
+                if (ag2Count.value === '' || isNaN(count)) {
+                    errors.push('处罚记录次数不能为空');
+                    ag2Count.classList.add('input-error');
+                } else if (count < 1) {
+                    errors.push('处罚记录次数不能小于1');
+                    ag2Count.classList.add('input-error');
+                } else if (count > 10) {
+                    errors.push('处罚记录次数不能大于10');
+                    ag2Count.classList.add('input-error');
+                } else {
+                    ag2Count.classList.remove('input-error');
+                }
+            }
+            
+            if (violation.specialInputs) {
+                violation.specialInputs.forEach(input => {
+                    const element = document.getElementById(input.id);
+                    if (input.type === 'number') {
+                        const value = parseFloat(element.value);
+                        if (element.value === '' || isNaN(value)) {
+                            errors.push(`${input.label}不能为空`);
+                            element.classList.add('input-error');
+                        } else if (input.min !== undefined && value < input.min) {
+                            errors.push(`${input.label}不能小于${input.min}`);
+                            element.classList.add('input-error');
+                        } else if (input.max !== undefined && value > input.max) {
+                            errors.push(`${input.label}不能大于${input.max}`);
+                            element.classList.add('input-error');
+                        } else {
+                            element.classList.remove('input-error');
+                        }
+                    } else if (input.type === 'select') {
+                        if (!element.value) {
+                            errors.push(`请选择${input.label}`);
+                            element.classList.add('input-error');
+                        } else {
+                            element.classList.remove('input-error');
+                        }
+                    }
+                });
+            }
+            
+            if (violationId === 11) {
+                const roadType = document.getElementById('roadType')?.value;
+                const speedLimit = parseFloat(document.getElementById('speedLimit')?.value || 0);
+                const actualSpeed = parseFloat(document.getElementById('actualSpeed')?.value || 0);
+                
+                if (!roadType) {
+                    errors.push('请选择道路类型');
+                    document.getElementById('roadType')?.classList.add('input-error');
+                } else {
+                    document.getElementById('roadType')?.classList.remove('input-error');
+                }
+                
+                if (actualSpeed < speedLimit * 1.5) {
+                    errors.push('实际速度未达50%，不属于"机动车行驶超速50%以上"违法行为');
+                    document.getElementById('speedLimit')?.classList.add('input-error');
+                    document.getElementById('actualSpeed')?.classList.add('input-error');
+                } else {
+                    document.getElementById('speedLimit')?.classList.remove('input-error');
+                    document.getElementById('actualSpeed')?.classList.remove('input-error');
+                }
+            }
+            
+            if (violationId === 1 || violationId === 2) {
+                const alcoholContent = parseFloat(document.getElementById('alcoholContent')?.value || 0);
+                if (alcoholContent < 20) {
+                    errors.push('酒精含量小于20mg/100ml不构成饮酒驾驶！');
+                    document.getElementById('alcoholContent')?.classList.add('input-error');
+                } else {
+                    document.getElementById('alcoholContent')?.classList.remove('input-error');
+                }
+            }
+            
+            if (errors.length > 0) {
+                showError(errors.join('<br>'));
+                return false;
+            } else {
+                hideError();
+                return true;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = '⚠️ ' + message;
+            errorDiv.classList.add('show');
+        }
+
+        function hideError() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = '';
+            errorDiv.classList.remove('show');
+        }
+
+        function handleAccidentCheckbox(source) {
+            const ag3 = document.getElementById('ag3');
+            const ag4 = document.getElementById('ag4');
+            
+            if (source === 'ag4' && ag4.checked) {
+                ag3.checked = false;
+            }
+            if (source === 'ag3' && ag3.checked) {
+                ag4.checked = false;
+            }
+        }
+
+        function init() {
+            const select = document.getElementById('violationType');
+            violationData.forEach(v => {
+                const option = document.createElement('option');
+                option.value = v.id;
+                option.textContent = v.name;
+                select.appendChild(option);
+            });
+        }
+
+        function handleAg2Change() {
+            const ag2 = document.getElementById('ag2');
+            const ag2Count = document.getElementById('ag2Count');
+            
+            if (ag2.checked) {
+                ag2Count.classList.add('active');
+            } else {
+                ag2Count.classList.remove('active');
+            }
+        }
+
+        function updateForm() {
+            const violationId = parseInt(document.getElementById('violationType').value);
+            const specialSection = document.getElementById('specialSection');
+            const specialInputs = document.getElementById('specialInputs');
+            const aggravatingSection = document.getElementById('aggravatingSection');
+            const mitigatingSection = document.getElementById('mitigatingSection');
+            
+            specialInputs.innerHTML = '';
+            
+            // 处理超速50%违法行为的特殊显示
+            if (violationId === 11) {
+                // 隐藏从重/从轻情节区域
+                if (aggravatingSection) aggravatingSection.style.display = 'none';
+                if (mitigatingSection) mitigatingSection.style.display = 'none';
+            } else {
+                // 显示从重/从轻情节区域
+                if (aggravatingSection) aggravatingSection.style.display = 'block';
+                if (mitigatingSection) mitigatingSection.style.display = 'block';
+            }
+            
+            if (violationId) {
+                const violation = violationData.find(v => v.id === violationId);
+                
+                if (violation.specialInputs && violation.specialInputs.length > 0) {
+                    specialSection.style.display = 'block';
+                    
+                    violation.specialInputs.forEach(input => {
+                        const div = document.createElement('div');
+                        div.className = 'form-group';
+                        
+                        let inputElement;
+                        if (input.type === 'select') {
+                            inputElement = document.createElement('select');
+                            inputElement.id = input.id;
+                            input.options.forEach(opt => {
+                                const option = document.createElement('option');
+                                option.value = opt;
+                                option.textContent = opt;
+                                inputElement.appendChild(option);
+                            });
+                        } else if (input.type === 'checkbox') {
+                            inputElement = document.createElement('input');
+                            inputElement.type = 'checkbox';
+                            inputElement.id = input.id;
+                            
+                            if (violationId === 10 && (input.id === 'ag3' || input.id === 'ag4')) {
+                                inputElement.disabled = true;
+                            } else {
+                                inputElement.disabled = false;
+                            }
+                        } else {
+                            inputElement = document.createElement('input');
+                            inputElement.type = input.type;
+                            inputElement.id = input.id;
+                            inputElement.placeholder = input.placeholder || '';
+                            if (input.min !== undefined) inputElement.min = input.min;
+                            if (input.max !== undefined) inputElement.max = input.max;
+                            if (input.step !== undefined) inputElement.step = input.step;
+                            if (input.oninput) inputElement.oninput = input.oninput;
+                        }
+                        
+                        if (input.id === 'accident' || input.id === 'socialImpact' || input.id === 'militaryLicense' || input.id === 'recoverableLicense' || input.id === 'pedestrian' || input.id === 'causedAccident') {
+                            const wrapper = document.createElement('div');
+                            wrapper.style.display = 'flex';
+                            wrapper.style.alignItems = 'center';
+                            wrapper.style.gap = '12px';
+                            
+                            wrapper.appendChild(inputElement);
+                            
+                            const label = document.createElement('label');
+                            label.textContent = input.label;
+                            label.htmlFor = input.id;
+                            label.style.display = 'inline';
+                            label.style.marginBottom = '0';
+                            wrapper.appendChild(label);
+                            
+                            div.appendChild(wrapper);
+                        } else {
+                            const label = document.createElement('label');
+                            label.textContent = input.label;
+                            label.htmlFor = input.id;
+                            div.appendChild(label);
+                            
+                            div.appendChild(inputElement);
+                        }
+                        
+                        specialInputs.appendChild(div);
+                    });
+                    
+                    // 对于超速50%，添加提示信息
+                    if (violationId === 11) {
+                        const noticeDiv = document.createElement('div');
+                        noticeDiv.style.cssText = 'background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 15px; margin-top: 15px; color: #856404; font-size: 14px; font-weight: bold;';
+                        noticeDiv.innerHTML = '💡 提示：本违法行为不适用从重、从轻裁量情节，处罚结果仅根据是否达到吊销机动车驾驶证标准确定。';
+                        specialInputs.appendChild(noticeDiv);
+                    }
+                } else {
+                    specialSection.style.display = 'none';
+                }
+            } else {
+                specialSection.style.display = 'none';
+            }
+            
+            // 处理ag2、ag3和ag4的启用/禁用状态
+            // ID 1(饮酒后驾驶)禁用ag2，因为如果有记录应适用"再次饮酒驾驶"
+            // ID 10(交通肇事逃逸)和ID 12(强迫驾驶造成事故)禁用ag3/ag4
+            const ag2Checkbox = document.getElementById('ag2');
+            const ag3Checkbox = document.getElementById('ag3');
+            const ag4Checkbox = document.getElementById('ag4');
+            
+            // 处理ag2禁用
+            if (violationId === 1) {
+                if (ag2Checkbox) {
+                    ag2Checkbox.disabled = true;
+                    ag2Checkbox.checked = false;
+                    // 同时隐藏次数输入框
+                    const ag2Count = document.getElementById('ag2Count');
+                    if (ag2Count) ag2Count.classList.remove('active');
+                }
+            } else {
+                if (ag2Checkbox) ag2Checkbox.disabled = false;
+            }
+            
+            // 处理ag3和ag4禁用
+            if (violationId === 10 || violationId === 12) {
+                if (ag3Checkbox) {
+                    ag3Checkbox.disabled = true;
+                    ag3Checkbox.checked = false;
+                }
+                if (ag4Checkbox) {
+                    ag4Checkbox.disabled = true;
+                    ag4Checkbox.checked = false;
+                }
+            } else {
+                // 非ID 10和ID 12时重新启用
+                if (ag3Checkbox) ag3Checkbox.disabled = false;
+                if (ag4Checkbox) ag4Checkbox.disabled = false;
+            }
+        }
+
+        function calculate() {
+            const violationId = parseInt(document.getElementById('violationType').value);
+            
+            if (!violationId) {
+                document.getElementById('resultViolation').textContent = '--';
+                document.getElementById('resultPenalty').textContent = '--';
+                document.getElementById('legalBasis').style.display = 'none';
+                document.getElementById('calculationInfo').style.display = 'none';
+                hideError();
+                return;
+            }
+            
+            if (!validateInputs()) {
+                return;
+            }
+            
+            const violation = violationData.find(v => v.id === violationId);
+            
+            let factors = 0;
+            let factorDetails = [];
+            
+            const ag1 = document.getElementById('ag1').checked;
+            const ag2 = document.getElementById('ag2').checked;
+            const ag3 = document.getElementById('ag3').checked;
+            const ag4 = document.getElementById('ag4').checked;
+            const ag5 = document.getElementById('ag5').checked;
+            
+            const mi1 = document.getElementById('mi1').checked;
+            const mi2 = document.getElementById('mi2').checked;
+            const mi3 = document.getElementById('mi3').checked;
+            const mi4 = document.getElementById('mi4').checked;
+            const mi5 = document.getElementById('mi5').checked;
+            
+            if (ag1) { factors += 1; factorDetails.push('涉及校车、中型以上载客载货汽车、危化品运输车辆 (+1)'); }
+            if (ag2) {
+                const ag2Count = parseInt(document.getElementById('ag2Count')?.value || 1);
+                factors += ag2Count;
+                factorDetails.push(`两年内有同一种违法行为被处罚记录 (+${ag2Count})`);
+            }
+            if (ag3) { 
+                if (violationId !== 10) {
+                    factors += 2; factorDetails.push('造成交通事故且负责任 (+2)'); 
+                }
+            }
+            if (ag4) { factors += 3; factorDetails.push('造成交通事故致人重伤或死亡 (+3)'); }
+            if (ag5) { factors += 1; factorDetails.push('其他法定从重情节或者其他应当认定为从重裁量情节的 (+1)'); }
+            
+            if (mi1) { factors -= 1; factorDetails.push('已满14周岁未满18周岁 (-1)'); }
+            if (mi2) { factors -= 1; factorDetails.push('主动投案并如实陈述违法行为 (-1)'); }
+            if (mi3) { factors -= 1; factorDetails.push('主动消除或减轻违法行为危害后果 (-1)'); }
+            if (mi4) { factors -= 1; factorDetails.push('涉及摩托车、非标电动自行车、低速电动三(四)轮车 (-1)'); }
+            if (mi5) { factors -= 1; factorDetails.push('其他依法应当从轻处罚的情形 (-1)'); }
+            
+            let params = {};
+            if (violation.specialInputs) {
+                violation.specialInputs.forEach(input => {
+                    const element = document.getElementById(input.id);
+                    if (input.type === 'checkbox') {
+                        params[input.id] = element.checked;
+                    } else {
+                        params[input.id] = element.value;
+                    }
+                });
+            }
+            
+            if (violation.specialRules) {
+                Object.keys(violation.specialRules).forEach(key => {
+                    if (params[key]) {
+                        factors += violation.specialRules[key];
+                        if (key === 'recoverableLicense') {
+                            factorDetails.push('驾驶证符合注销可恢复情形 (-2)');
+                        } else if (key === 'pedestrian') {
+                            factorDetails.push('违法行为人系行人或者非机动车驾驶人 (-1)');
+                        }
+                    }
+                });
+            }
+            
+            let penalty = '--';
+            for (let tier of violation.tiers) {
+                if (tier.condition(factors, params)) {
+                    penalty = tier.penalty;
+                    break;
+                }
+            }
+            
+            document.getElementById('resultViolation').textContent = violation.name;
+            document.getElementById('resultPenalty').textContent = penalty;
+            
+            document.getElementById('legalBasis').style.display = 'block';
+            document.getElementById('legalBasisContent').textContent = violation.legalBasis;
+            
+            document.getElementById('calculationInfo').style.display = 'block';
+            let calculationHtml = '';
+            if (factorDetails.length > 0) {
+                calculationHtml = factorDetails.join('<br>');
+                calculationHtml += '<br><br><span class="highlight">裁量情节数合计: ' + factors + '</span>';
+            } else {
+                calculationHtml = '无特殊情节，裁量情节数为 0';
+            }
+            
+            document.getElementById('calculationDetail').innerHTML = calculationHtml;
+            
+            // 酒精含量≥80时在警告区域显示提醒
+            const warningDiv = document.getElementById('warningMessage');
+            const alcoholContentValue = parseFloat(params.alcoholContent || 0);
+            if ((violationId === 1 || violationId === 2) && alcoholContentValue >= 80) {
+                warningDiv.innerHTML = '⚠️ 提醒：酒精含量大于等于80mg/100ml通常构成危险驾驶罪，请确认是否尚不够刑事处罚！';
+                warningDiv.style.display = 'block';
+                warningDiv.classList.add('show');
+            } else {
+                warningDiv.innerHTML = '';
+                warningDiv.style.display = 'none';
+                warningDiv.classList.remove('show');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('violationType').value = '';
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[type="number"]').forEach(input => input.value = '');
+            document.querySelectorAll('select').forEach(select => select.value = '');
+            document.getElementById('specialSection').style.display = 'none';
+            document.getElementById('specialInputs').innerHTML = '';
+            document.getElementById('resultViolation').textContent = '--';
+            document.getElementById('resultPenalty').textContent = '--';
+            document.getElementById('legalBasis').style.display = 'none';
+            document.getElementById('calculationInfo').style.display = 'none';
+            hideError();
+            
+            // 隐藏警告信息
+            const warningDiv = document.getElementById('warningMessage');
+            if (warningDiv) {
+                warningDiv.innerHTML = '';
+                warningDiv.classList.remove('show');
+            }
+            
+            // 重置ag2Count显示状态
+            const ag2Count = document.getElementById('ag2Count');
+            if (ag2Count) {
+                ag2Count.classList.remove('active');
+                ag2Count.value = '1';
+            }
+            
+            // 重新启用ag2、ag3和ag4
+            const ag2 = document.getElementById('ag2');
+            const ag3 = document.getElementById('ag3');
+            const ag4 = document.getElementById('ag4');
+            if (ag2) {
+                ag2.disabled = false;
+                ag2.checked = false;
+            }
+            if (ag3) {
+                ag3.disabled = false;
+                ag3.checked = false;
+            }
+            if (ag4) {
+                ag4.disabled = false;
+                ag4.checked = false;
+            }
+            
+            // 显示从重/从轻情节区域
+            const aggravatingSection = document.getElementById('aggravatingSection');
+            const mitigatingSection = document.getElementById('mitigatingSection');
+            if (aggravatingSection) aggravatingSection.style.display = 'block';
+            if (mitigatingSection) mitigatingSection.style.display = 'block';
+        }
+
+        init();
+    </script>
+</body>
+</html>
